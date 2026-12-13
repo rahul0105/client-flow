@@ -25,3 +25,5 @@ audit-report-*.json
 
 # TypeScript build cache
 *.tsbuildinfo
+
+scripts/
