@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { createClient, updateClient } from "@/lib/actions/client";
+import { toast } from "sonner";
 
 import {
   Dialog,
@@ -92,8 +93,18 @@ export function ClientFormDialog({
         : await createClient(formData);
 
       if (!result.success) {
-        setError(result.error ?? "Something went wrong. Please try again.");
+        const errorMessage =
+          result.error ?? "Something went wrong. Please try again.";
+
+        setError(errorMessage);
+        toast.error(errorMessage);
         return;
+      }
+
+      if (client) {
+        toast.success("Client updated successfully.");
+      } else {
+        toast.success("Client created successfully.");
       }
 
       resetForm();

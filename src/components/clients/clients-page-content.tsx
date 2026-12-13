@@ -18,9 +18,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 type Clients = Awaited<ReturnType<typeof getClients>>;
 type Client = Clients[number];
+
+type ClientFilters = {
+  status: "All" | "Active" | "Inactive";
+  projectFilter: "All" | "Has Projects" | "No Projects";
+  createdDate: "Any time" | "This week" | "This month" | "Last 3 months";
+};
 
 type ClientsPageContentProps = {
   clients: Clients;
@@ -34,16 +41,62 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
   const [deleteError, setDeleteError] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [appliedFilters, setAppliedFilters] = useState<ClientFilters>({
+    status: "All",
+    projectFilter: "All",
+    createdDate: "Any time",
+  });
+  const filteredClients = clients.filter((client) => {
+    // Search filter
+    const query = searchQuery.trim().toLowerCase();
 
-  const handleDeleteClient = (clientId: string) => {
-    const client = clients.find((item) => item.id === clientId);
+    const matchesSearch =
+      !query ||
+      client.name.toLowerCase().includes(query) ||
+      (client.company?.toLowerCase().includes(query) ?? false) ||
+      (client.email?.toLowerCase().includes(query) ?? false) ||
+      (client.phone?.toLowerCase().includes(query) ?? false);
 
-    if (!client) return;
+    // Status filter
+    const matchesStatus =
+      appliedFilters.status === "All" ||
+      client.status === appliedFilters.status.toUpperCase();
 
-    setClientToDelete(client);
-    setDeleteError("");
-    setDeleteDialogOpen(true);
-  };
+    // Projects filter
+    const projectCount = client._count.projects;
+
+    const matchesProjects =
+      appliedFilters.projectFilter === "All" ||
+      (appliedFilters.projectFilter === "Has Projects" && projectCount > 0) ||
+      (appliedFilters.projectFilter === "No Projects" && projectCount === 0);
+
+    // Created date filter
+    const now = new Date();
+    let startDate: Date | null = null;
+
+    if (appliedFilters.createdDate === "This week") {
+      startDate = new Date(now);
+      const day = now.getDay();
+      const daysSinceMonday = day === 0 ? 6 : day - 1;
+
+      startDate.setDate(now.getDate() - daysSinceMonday);
+      startDate.setHours(0, 0, 0, 0);
+    } else if (appliedFilters.createdDate === "This month") {
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    } else if (appliedFilters.createdDate === "Last 3 months") {
+      startDate = new Date(now);
+      startDate.setMonth(now.getMonth() - 3);
+      startDate.setHours(0, 0, 0, 0);
+    }
+
+    const matchesCreatedDate =
+      !startDate || new Date(client.createdAt) >= startDate;
+
+    return (
+      matchesSearch && matchesStatus && matchesProjects && matchesCreatedDate
+    );
+  });
 
   const handleConfirmDelete = async () => {
     if (!clientToDelete || isDeleting) return;
@@ -55,16 +108,24 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
       const result = await deleteClient(clientToDelete.id);
 
       if (!result.success) {
-        setDeleteError(result.error || "Failed to delete client.");
+        const errorMessage = result.error || "Failed to delete client.";
+
+        setDeleteError(errorMessage);
+        toast.error(errorMessage);
         return;
       }
+
+      toast.success("Client deleted successfully.");
 
       setDeleteDialogOpen(false);
       setClientToDelete(null);
 
       router.refresh();
     } catch {
-      setDeleteError("Something went wrong. Please try again.");
+      const errorMessage = "Something went wrong. Please try again.";
+
+      setDeleteError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsDeleting(false);
     }
@@ -80,13 +141,27 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
     setDialogOpen(true);
   }
 
+  const handleDeleteClient = (clientId: string) => {
+    const client = clients.find((item) => item.id === clientId);
+
+    if (!client) return;
+
+    setClientToDelete(client);
+    setDeleteError("");
+    setDeleteDialogOpen(true);
+  };
+
   return (
     <>
-      <ClientsToolbar onAddClient={handleAddClient} />
+      <ClientsToolbar
+        onAddClient={handleAddClient}
+        onSearchChange={setSearchQuery}
+        onApplyFilters={setAppliedFilters}
+      />
 
-      {clients.length > 0 ? (
+      {filteredClients.length > 0 ? (
         <ClientsTable
-          clients={clients}
+          clients={filteredClients}
           onEditClient={handleEditClient}
           onDeleteClient={handleDeleteClient}
         />
@@ -114,12 +189,13 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
           </div>
 
           <h2 className="text-base font-semibold text-foreground">
-            No clients yet
+            {clients.length === 0 ? "No clients yet" : "No matching clients"}
           </h2>
 
           <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-            Add your first client to start managing projects, tasks and
-            invoices.
+            {clients.length === 0
+              ? "Add your first client to start managing projects, tasks and invoices."
+              : "No clients match your search. Try a different name, company, email or phone."}
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

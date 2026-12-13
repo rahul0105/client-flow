@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -12,11 +11,23 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-type ClientsToolbarProps = {
-  onAddClient?: () => void;
+type ClientFilters = {
+  status: "All" | "Active" | "Inactive";
+  projectFilter: "All" | "Has Projects" | "No Projects";
+  createdDate: "Any time" | "This week" | "This month" | "Last 3 months";
 };
 
-export function ClientsToolbar({ onAddClient }: ClientsToolbarProps) {
+type ClientsToolbarProps = {
+  onAddClient?: () => void;
+  onSearchChange: (value: string) => void;
+  onApplyFilters: (filters: ClientFilters) => void;
+};
+
+export function ClientsToolbar({
+  onAddClient,
+  onSearchChange,
+  onApplyFilters,
+}: ClientsToolbarProps) {
   const [search, setSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
@@ -39,7 +50,11 @@ export function ClientsToolbar({ onAddClient }: ClientsToolbarProps) {
           <input
             type="search"
             value={search}
-            onChange={(event) => setSearch(event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value;
+              setSearch(value);
+              onSearchChange(value);
+            }}
             placeholder="Search clients..."
             className="h-10 w-full rounded-md border border-border bg-background pl-9 pr-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10"
             aria-label="Search clients"
@@ -65,7 +80,17 @@ export function ClientsToolbar({ onAddClient }: ClientsToolbarProps) {
             </button>
 
             {filterOpen && (
-              <div className="absolute right-0 z-20 mt-2 w-64 rounded-lg border border-border bg-card p-4 shadow-lg">
+              <div
+                className="absolute left-0 right-auto top-full z-20 mt-2
+    w-64 max-w-[calc(100vw-2rem)]
+    max-h-[50vh] overflow-y-auto overscroll-contain
+    rounded-lg border border-border bg-card p-4 shadow-lg
+    xl:left-auto xl:right-0
+    [&::-webkit-scrollbar]:w-1
+    [&::-webkit-scrollbar-track]:bg-transparent
+    [&::-webkit-scrollbar-thumb]:rounded-full
+    [&::-webkit-scrollbar-thumb]:bg-border"
+              >
                 <p className="text-sm font-semibold">Filter Clients</p>
 
                 <div className="mt-4 space-y-2">
@@ -143,6 +168,12 @@ export function ClientsToolbar({ onAddClient }: ClientsToolbarProps) {
                       setStatus("All");
                       setProjectFilter("All");
                       setCreatedDate("Any time");
+
+                      onApplyFilters({
+                        status: "All",
+                        projectFilter: "All",
+                        createdDate: "Any time",
+                      });
                     }}
                     className="text-sm text-muted-foreground hover:text-foreground"
                   >
@@ -151,7 +182,17 @@ export function ClientsToolbar({ onAddClient }: ClientsToolbarProps) {
 
                   <button
                     type="button"
-                    onClick={() => setFilterOpen(false)}
+                    onClick={() => {
+                      onApplyFilters({
+                        status: status as ClientFilters["status"],
+                        projectFilter:
+                          projectFilter as ClientFilters["projectFilter"],
+                        createdDate:
+                          createdDate as ClientFilters["createdDate"],
+                      });
+
+                      setFilterOpen(false);
+                    }}
                     className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
                   >
                     Apply filters
