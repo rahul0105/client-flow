@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { createClient, updateClient } from "@/lib/actions/client";
@@ -42,27 +42,15 @@ export function ClientFormDialog({
 
   const isEditMode = Boolean(client);
 
-  const [name, setName] = useState("");
-  const [company, setCompany] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
-  const [status, setStatus] = useState<"ACTIVE" | "INACTIVE">("ACTIVE");
+  const [name, setName] = useState(client?.name ?? "");
+  const [company, setCompany] = useState(client?.company ?? "");
+  const [email, setEmail] = useState(client?.email ?? "");
+  const [phone, setPhone] = useState(client?.phone ?? "");
+  const [address, setAddress] = useState(client?.address ?? "");
+  const [status, setStatus] = useState<"ACTIVE" | "INACTIVE">(
+    client?.status ?? "ACTIVE",
+  );
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (open && client) {
-      setName(client.name);
-      setCompany(client.company ?? "");
-      setEmail(client.email ?? "");
-      setPhone(client.phone ?? "");
-      setAddress(client.address ?? "");
-      setStatus(client.status);
-      setError("");
-    } else if (open && !client) {
-      resetForm();
-    }
-  }, [open, client]);
 
   function resetForm() {
     setName("");

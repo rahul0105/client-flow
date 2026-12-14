@@ -42,6 +42,7 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
   const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
   const [deleteError, setDeleteError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [formKey, setFormKey] = useState(0);
   const [appliedFilters, setAppliedFilters] = useState<ClientFilters>({
     status: "All",
     projectFilter: "All",
@@ -133,11 +134,13 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
 
   function handleAddClient() {
     setSelectedClient(null);
+    setFormKey((k) => k + 1);
     setDialogOpen(true);
   }
 
   function handleEditClient(client: Client) {
     setSelectedClient(client);
+    setFormKey((k) => k + 1);
     setDialogOpen(true);
   }
 
@@ -212,6 +215,7 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         client={selectedClient}
+        key={formKey}
       />
       <Dialog
         open={deleteDialogOpen}

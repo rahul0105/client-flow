@@ -39,6 +39,7 @@ export function ClientDetailsActions({ client }: ClientDetailsActionsProps) {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [formKey, setFormKey] = useState(0);
   const handleDeleteClient = async () => {
     if (isDeleting) return;
 
@@ -74,7 +75,12 @@ export function ClientDetailsActions({ client }: ClientDetailsActionsProps) {
   return (
     <>
       <div className="flex items-center justify-end gap-3">
-        <Button onClick={() => setDialogOpen(true)}>
+        <Button
+          onClick={() => {
+            setFormKey((k) => k + 1);
+            setDialogOpen(true);
+          }}
+        >
           <Pencil className="mr-2 size-4" />
           Edit Client
         </Button>
@@ -91,6 +97,7 @@ export function ClientDetailsActions({ client }: ClientDetailsActionsProps) {
         </Button>
       </div>
       <ClientFormDialog
+        key={formKey}
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         client={client}
