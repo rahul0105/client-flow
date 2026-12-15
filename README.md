@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ClientFlow
 
-## Getting Started
+A multi-tenant workspace for freelancers and small agencies to manage clients, projects and invoices.
 
-First, run the development server:
+**Live demo:** https://client-flow-beryl.vercel.app
+Click **"Try the demo"** on the login page to explore with sample data. No sign-up needed.
+
+> **Status: v0.1 beta.** The Clients module is complete. Projects, Tasks and Invoices are in progress.
+
+## Features (v0.1)
+
+- Email + password auth (Auth.js v5) with a one-click demo account
+- Every user gets their own workspace; all data is scoped to it
+- Clients: create, edit, delete (with confirmation), details page
+- Client search and filters
+- Toast notifications and validation errors
+- Responsive layout (mobile cards, desktop table)
+
+## Coming soon
+
+- Projects linked to clients
+- Tasks and Invoices
+- Team members and roles
+
+## Tech stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS · shadcn/ui · Auth.js v5 · Prisma 7 · PostgreSQL (Neon) · Zod · Vercel
+
+## How it's built
+
+- **Multi-tenant by design:** every Server Action calls `requireWorkspace()` and scopes queries with the workspace from the session, never from the client.
+- **Validation on the server:** Zod schemas for every form and for login (email is trimmed and lowercased).
+- **Idempotent seed:** the demo data can be reset by re-running the seed.
+- **Safe upgrades:** dependency upgrades go through a PR with a Vercel preview deploy.
+
+## Run locally
 
 ```bash
+git clone https://github.com/rahul0105/client-flow.git
+cd client-flow
+npm install
+cp .env.example .env   # then fill in DATABASE_URL, AUTH_SECRET, AUTH_URL
+npx prisma migrate dev --config prisma7.config.ts
+npx prisma db seed --config prisma7.config.ts
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Author
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Rahul Chourasia · [LinkedIn](https://www.linkedin.com/in/rahul--chourasia/) · [Portfolio](https://rahulchourasia.in)
