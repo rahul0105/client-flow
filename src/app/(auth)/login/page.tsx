@@ -1,4 +1,5 @@
-import { LoginForm } from "@/components/auth/login-form"
+import { LoginForm } from "@/components/auth/login-form";
+import { DemoLoginButton } from "@/components/auth/demo-login-button";
 
 export default function LoginPage() {
   return (
@@ -19,6 +20,17 @@ export default function LoginPage() {
         </div>
 
         <LoginForm />
+        <div className="my-6 flex items-center gap-3">
+          <div className="h-px flex-1 bg-border" />
+          <span className="text-xs text-muted-foreground">or</span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
+
+        <DemoLoginButton />
+
+        <p className="mt-2 text-center text-xs text-muted-foreground">
+          Explore with sample data. No sign-up needed.
+        </p>
       </div>
     </main>
   );

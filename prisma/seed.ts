@@ -1,8 +1,7 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/lib/db/prisma";
+import { DEMO_EMAIL, DEMO_PASSWORD } from "../src/lib/demo";
 
-const DEMO_EMAIL = "demo@example.com";
-const DEMO_PASSWORD = "demo12345";
 const DEMO_SLUG = "demo-workspace";
 const DEMO_NAME = "Demo User";
 
