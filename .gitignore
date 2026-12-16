@@ -27,3 +27,5 @@ audit-report-*.json
 *.tsbuildinfo
 
 scripts/
+
+*.diff
