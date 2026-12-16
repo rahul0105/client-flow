@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ClientsToolbar } from "@/components/clients/clients-toolbar";
@@ -9,6 +9,7 @@ import { ClientFormDialog } from "@/components/clients/client-form-dialog";
 import type { getClients } from "@/lib/queries/client";
 import { useRouter } from "next/navigation";
 import { deleteClient } from "@/lib/actions/client";
+import { useDebounce } from "@/hooks/use-debounce";
 import { AlertTriangle } from "lucide-react";
 import {
   Dialog,
@@ -48,56 +49,59 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
     projectFilter: "All",
     createdDate: "Any time",
   });
-  const filteredClients = clients.filter((client) => {
-    // Search filter
-    const query = searchQuery.trim().toLowerCase();
+  const debouncedSearchQuery = useDebounce(searchQuery, 300);
+  const filteredClients = useMemo(() => {
+    return clients.filter((client) => {
+      // Search filter
+      const query = debouncedSearchQuery.trim().toLowerCase();
 
-    const matchesSearch =
-      !query ||
-      client.name.toLowerCase().includes(query) ||
-      (client.company?.toLowerCase().includes(query) ?? false) ||
-      (client.email?.toLowerCase().includes(query) ?? false) ||
-      (client.phone?.toLowerCase().includes(query) ?? false);
+      const matchesSearch =
+        !query ||
+        client.name.toLowerCase().includes(query) ||
+        (client.company?.toLowerCase().includes(query) ?? false) ||
+        (client.email?.toLowerCase().includes(query) ?? false) ||
+        (client.phone?.toLowerCase().includes(query) ?? false);
 
-    // Status filter
-    const matchesStatus =
-      appliedFilters.status === "All" ||
-      client.status === appliedFilters.status.toUpperCase();
+      // Status filter
+      const matchesStatus =
+        appliedFilters.status === "All" ||
+        client.status === appliedFilters.status.toUpperCase();
 
-    // Projects filter
-    const projectCount = client._count.projects;
+      // Projects filter
+      const projectCount = client._count.projects;
 
-    const matchesProjects =
-      appliedFilters.projectFilter === "All" ||
-      (appliedFilters.projectFilter === "Has Projects" && projectCount > 0) ||
-      (appliedFilters.projectFilter === "No Projects" && projectCount === 0);
+      const matchesProjects =
+        appliedFilters.projectFilter === "All" ||
+        (appliedFilters.projectFilter === "Has Projects" && projectCount > 0) ||
+        (appliedFilters.projectFilter === "No Projects" && projectCount === 0);
 
-    // Created date filter
-    const now = new Date();
-    let startDate: Date | null = null;
+      // Created date filter
+      const now = new Date();
+      let startDate: Date | null = null;
 
-    if (appliedFilters.createdDate === "This week") {
-      startDate = new Date(now);
-      const day = now.getDay();
-      const daysSinceMonday = day === 0 ? 6 : day - 1;
+      if (appliedFilters.createdDate === "This week") {
+        startDate = new Date(now);
+        const day = now.getDay();
+        const daysSinceMonday = day === 0 ? 6 : day - 1;
 
-      startDate.setDate(now.getDate() - daysSinceMonday);
-      startDate.setHours(0, 0, 0, 0);
-    } else if (appliedFilters.createdDate === "This month") {
-      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-    } else if (appliedFilters.createdDate === "Last 3 months") {
-      startDate = new Date(now);
-      startDate.setMonth(now.getMonth() - 3);
-      startDate.setHours(0, 0, 0, 0);
-    }
+        startDate.setDate(now.getDate() - daysSinceMonday);
+        startDate.setHours(0, 0, 0, 0);
+      } else if (appliedFilters.createdDate === "This month") {
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      } else if (appliedFilters.createdDate === "Last 3 months") {
+        startDate = new Date(now);
+        startDate.setMonth(now.getMonth() - 3);
+        startDate.setHours(0, 0, 0, 0);
+      }
 
-    const matchesCreatedDate =
-      !startDate || new Date(client.createdAt) >= startDate;
+      const matchesCreatedDate =
+        !startDate || new Date(client.createdAt) >= startDate;
 
-    return (
-      matchesSearch && matchesStatus && matchesProjects && matchesCreatedDate
-    );
-  });
+      return (
+        matchesSearch && matchesStatus && matchesProjects && matchesCreatedDate
+      );
+    });
+  }, [clients, debouncedSearchQuery, appliedFilters]);
 
   const handleConfirmDelete = async () => {
     if (!clientToDelete || isDeleting) return;
