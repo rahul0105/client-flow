@@ -26,12 +26,33 @@ type ClientsToolbarProps = {
   onAddClient?: () => void;
   onSearchChange: (value: string) => void;
   onApplyFilters: (filters: ClientFilters) => void;
+  sortBy: ClientSort;
+  onSortChange: (value: ClientSort) => void;
 };
+
+const SORT_OPTIONS: ClientSort[] = [
+  "Name (A-Z)",
+  "Name (Z-A)",
+  "Recently Added",
+  "Oldest Added",
+  "Recently Updated",
+  "Most Projects",
+];
+
+export type ClientSort =
+  | "Name (A-Z)"
+  | "Name (Z-A)"
+  | "Recently Added"
+  | "Oldest Added"
+  | "Recently Updated"
+  | "Most Projects";
 
 export function ClientsToolbar({
   onAddClient,
   onSearchChange,
   onApplyFilters,
+  sortBy,
+  onSortChange,
 }: ClientsToolbarProps) {
   const [search, setSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
@@ -40,7 +61,6 @@ export function ClientsToolbar({
   const [status, setStatus] = useState("All");
   const [projectFilter, setProjectFilter] = useState("All");
   const [createdDate, setCreatedDate] = useState("Any time");
-  const [sortBy, setSortBy] = useState("Name (A-Z)");
 
   return (
     <div className="rounded-xl border border-border bg-card p-4">
@@ -214,19 +234,12 @@ export function ClientsToolbar({
 
             {sortOpen && (
               <div className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-border bg-card p-2 shadow-lg">
-                {[
-                  "Name (A-Z)",
-                  "Name (Z-A)",
-                  "Recently Added",
-                  "Oldest Added",
-                  "Recently Updated",
-                  "Most Projects",
-                ].map((option) => (
+                {SORT_OPTIONS.map((option) => (
                   <button
                     key={option}
                     type="button"
                     onClick={() => {
-                      setSortBy(option);
+                      onSortChange(option);
                       setSortOpen(false);
                     }}
                     className={`flex w-full items-center rounded-md px-3 py-2 text-left text-sm hover:bg-muted ${

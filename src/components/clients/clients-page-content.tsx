@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { ClientsToolbar } from "@/components/clients/clients-toolbar";
 import { ClientsTable } from "@/components/clients/clients-table";
 import { ClientFormDialog } from "@/components/clients/client-form-dialog";
 import type { getClients } from "@/lib/queries/client";
@@ -11,6 +10,10 @@ import { useRouter } from "next/navigation";
 import { deleteClient } from "@/lib/actions/client";
 import { useDebounce } from "@/hooks/use-debounce";
 import { AlertTriangle } from "lucide-react";
+import {
+  ClientsToolbar,
+  type ClientSort,
+} from "@/components/clients/clients-toolbar";
 import {
   Dialog,
   DialogContent,
@@ -49,9 +52,10 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
     projectFilter: "All",
     createdDate: "Any time",
   });
+  const [sortBy, setSortBy] = useState<ClientSort>("Name (A-Z)");
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const filteredClients = useMemo(() => {
-    return clients.filter((client) => {
+    const result = clients.filter((client) => {
       // Search filter
       const query = debouncedSearchQuery.trim().toLowerCase();
 
@@ -101,7 +105,32 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
         matchesSearch && matchesStatus && matchesProjects && matchesCreatedDate
       );
     });
-  }, [clients, debouncedSearchQuery, appliedFilters]);
+
+    return result.sort((a, b) => {
+      switch (sortBy) {
+        case "Name (A-Z)":
+          return a.name.localeCompare(b.name);
+        case "Name (Z-A)":
+          return b.name.localeCompare(a.name);
+        case "Recently Added":
+          return (
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+        case "Oldest Added":
+          return (
+            new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+          );
+        case "Recently Updated":
+          return (
+            new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+          );
+        case "Most Projects":
+          return b._count.projects - a._count.projects;
+        default:
+          return 0;
+      }
+    });
+  }, [clients, debouncedSearchQuery, appliedFilters, sortBy]);
 
   const handleConfirmDelete = async () => {
     if (!clientToDelete || isDeleting) return;
@@ -164,6 +193,8 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
         onAddClient={handleAddClient}
         onSearchChange={setSearchQuery}
         onApplyFilters={setAppliedFilters}
+        sortBy={sortBy}
+        onSortChange={setSortBy}
       />
 
       {filteredClients.length > 0 ? (

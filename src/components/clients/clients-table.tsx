@@ -19,6 +19,7 @@ type ClientRecord = {
   address: string | null;
   status: "ACTIVE" | "INACTIVE";
   createdAt: Date;
+  updatedAt: Date;
   _count: {
     projects: number;
   };
