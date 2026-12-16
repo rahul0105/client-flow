@@ -10,6 +10,11 @@ import {
   Plus,
   ChevronDown,
 } from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 type ClientFilters = {
   status: "All" | "Active" | "Inactive";
@@ -64,143 +69,132 @@ export function ClientsToolbar({
         {/* Toolbar Actions */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Filter */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setFilterOpen((open) => !open);
-                setSortOpen(false);
-              }}
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted"
-              aria-expanded={filterOpen}
-            >
+          <Popover open={filterOpen} onOpenChange={setFilterOpen}>
+            <PopoverTrigger className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted">
               <SlidersHorizontal className="size-4" />
               Filter
               <ChevronDown className="size-3.5 text-muted-foreground" />
-            </button>
+            </PopoverTrigger>
 
-            {filterOpen && (
-              <div
-                className="absolute left-0 right-auto top-full z-20 mt-2
-    w-64 max-w-[calc(100vw-2rem)]
-    max-h-[50vh] overflow-y-auto overscroll-contain
-    rounded-lg border border-border bg-card p-4 shadow-lg
-    xl:left-auto xl:right-0
-    [&::-webkit-scrollbar]:w-1
-    [&::-webkit-scrollbar-track]:bg-transparent
-    [&::-webkit-scrollbar-thumb]:rounded-full
-    [&::-webkit-scrollbar-thumb]:bg-border"
-              >
-                <p className="text-sm font-semibold">Filter Clients</p>
+            <PopoverContent
+              align="end"
+              className="w-64 max-w-[calc(100vw-2rem)]
+                  max-h-[50vh] overflow-y-auto overscroll-contain
+                  rounded-lg border border-border bg-card p-4 shadow-lg
+                  gap-0 ring-0
+                  [&::-webkit-scrollbar]:w-1
+                  [&::-webkit-scrollbar-track]:bg-transparent
+                  [&::-webkit-scrollbar-thumb]:rounded-full
+                  [&::-webkit-scrollbar-thumb]:bg-border"
+            >
+              <p className="text-sm font-semibold">Filter Clients</p>
 
-                <div className="mt-4 space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Status
-                  </p>
+              <div className="mt-4 space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Status
+                </p>
 
-                  {["All", "Active", "Inactive"].map((option) => (
-                    <label
-                      key={option}
-                      className="flex cursor-pointer items-center gap-2 text-sm"
-                    >
-                      <input
-                        type="radio"
-                        name="client-status"
-                        checked={status === option}
-                        onChange={() => setStatus(option)}
-                        className="accent-primary"
-                      />
-                      {option}
-                    </label>
-                  ))}
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Projects
-                  </p>
-
-                  {["All", "Has Projects", "No Projects"].map((option) => (
-                    <label
-                      key={option}
-                      className="flex cursor-pointer items-center gap-2 text-sm"
-                    >
-                      <input
-                        type="radio"
-                        name="client-projects"
-                        checked={projectFilter === option}
-                        onChange={() => setProjectFilter(option)}
-                        className="accent-primary"
-                      />
-                      {option}
-                    </label>
-                  ))}
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Created Date
-                  </p>
-
-                  {["Any time", "This week", "This month", "Last 3 months"].map(
-                    (option) => (
-                      <label
-                        key={option}
-                        className="flex cursor-pointer items-center gap-2 text-sm"
-                      >
-                        <input
-                          type="radio"
-                          name="client-created-date"
-                          checked={createdDate === option}
-                          onChange={() => setCreatedDate(option)}
-                          className="accent-primary"
-                        />
-                        {option}
-                      </label>
-                    ),
-                  )}
-                </div>
-
-                <div className="mt-4 flex justify-between border-t border-border pt-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStatus("All");
-                      setProjectFilter("All");
-                      setCreatedDate("Any time");
-
-                      onApplyFilters({
-                        status: "All",
-                        projectFilter: "All",
-                        createdDate: "Any time",
-                      });
-                    }}
-                    className="text-sm text-muted-foreground hover:text-foreground"
+                {["All", "Active", "Inactive"].map((option) => (
+                  <label
+                    key={option}
+                    className="flex cursor-pointer items-center gap-2 text-sm"
                   >
-                    Clear filters
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onApplyFilters({
-                        status: status as ClientFilters["status"],
-                        projectFilter:
-                          projectFilter as ClientFilters["projectFilter"],
-                        createdDate:
-                          createdDate as ClientFilters["createdDate"],
-                      });
-
-                      setFilterOpen(false);
-                    }}
-                    className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
-                  >
-                    Apply filters
-                  </button>
-                </div>
+                    <input
+                      type="radio"
+                      name="client-status"
+                      checked={status === option}
+                      onChange={() => setStatus(option)}
+                      className="accent-primary"
+                    />
+                    {option}
+                  </label>
+                ))}
               </div>
-            )}
-          </div>
+
+              <div className="mt-4 space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Projects
+                </p>
+
+                {["All", "Has Projects", "No Projects"].map((option) => (
+                  <label
+                    key={option}
+                    className="flex cursor-pointer items-center gap-2 text-sm"
+                  >
+                    <input
+                      type="radio"
+                      name="client-projects"
+                      checked={projectFilter === option}
+                      onChange={() => setProjectFilter(option)}
+                      className="accent-primary"
+                    />
+                    {option}
+                  </label>
+                ))}
+              </div>
+
+              <div className="mt-4 space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">
+                  Created Date
+                </p>
+
+                {["Any time", "This week", "This month", "Last 3 months"].map(
+                  (option) => (
+                    <label
+                      key={option}
+                      className="flex cursor-pointer items-center gap-2 text-sm"
+                    >
+                      <input
+                        type="radio"
+                        name="client-created-date"
+                        checked={createdDate === option}
+                        onChange={() => setCreatedDate(option)}
+                        className="accent-primary"
+                      />
+                      {option}
+                    </label>
+                  ),
+                )}
+              </div>
+
+              <div className="mt-4 flex justify-between border-t border-border pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStatus("All");
+                    setProjectFilter("All");
+                    setCreatedDate("Any time");
+
+                    onApplyFilters({
+                      status: "All",
+                      projectFilter: "All",
+                      createdDate: "Any time",
+                    });
+                  }}
+                  className="text-sm text-muted-foreground hover:text-foreground"
+                >
+                  Clear filters
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onApplyFilters({
+                      status: status as ClientFilters["status"],
+                      projectFilter:
+                        projectFilter as ClientFilters["projectFilter"],
+                      createdDate: createdDate as ClientFilters["createdDate"],
+                    });
+
+                    setFilterOpen(false);
+                  }}
+                  className="rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                >
+                  Apply filters
+                </button>
+              </div>
+            </PopoverContent>
+          </Popover>
 
           {/* Sort */}
           <div className="relative">
