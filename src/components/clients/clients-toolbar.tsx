@@ -217,43 +217,36 @@ export function ClientsToolbar({
           </Popover>
 
           {/* Sort */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() => {
-                setSortOpen((open) => !open);
-                setFilterOpen(false);
-              }}
-              className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted"
-              aria-expanded={sortOpen}
-            >
+          <Popover open={sortOpen} onOpenChange={setSortOpen}>
+            <PopoverTrigger className="inline-flex h-10 items-center gap-2 rounded-md border border-border bg-background px-3 text-sm font-medium text-foreground hover:bg-muted">
               <ArrowUpDown className="size-4" />
               Sort
               <ChevronDown className="size-3.5 text-muted-foreground" />
-            </button>
+            </PopoverTrigger>
 
-            {sortOpen && (
-              <div className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-border bg-card p-2 shadow-lg">
-                {SORT_OPTIONS.map((option) => (
-                  <button
-                    key={option}
-                    type="button"
-                    onClick={() => {
-                      onSortChange(option);
-                      setSortOpen(false);
-                    }}
-                    className={`flex w-full items-center rounded-md px-3 py-2 text-left text-sm hover:bg-muted ${
-                      sortBy === option
-                        ? "bg-primary/5 font-medium text-primary"
-                        : "text-foreground"
-                    }`}
-                  >
-                    {option}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+            <PopoverContent
+              align="end"
+              className="w-52 gap-0 rounded-lg border border-border bg-card p-2 shadow-lg ring-0"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => {
+                    onSortChange(option);
+                    setSortOpen(false);
+                  }}
+                  className={`flex w-full items-center rounded-md px-3 py-2 text-left text-sm hover:bg-muted ${
+                    sortBy === option
+                      ? "bg-primary/5 font-medium text-primary"
+                      : "text-foreground"
+                  }`}
+                >
+                  {option}
+                </button>
+              ))}
+            </PopoverContent>
+          </Popover>
 
           {/* View Toggle */}
           <div className="inline-flex h-10 items-center rounded-md border border-border bg-background p-1">
