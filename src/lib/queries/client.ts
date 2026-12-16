@@ -19,6 +19,7 @@ export async function getClients(workspaceId: string) {
       address: true,
       status: true,
       createdAt: true,
+      updatedAt: true,
       _count: {
         select: {
           projects: true,
@@ -59,5 +60,3 @@ export async function getClientById(clientId: string, workspaceId: string) {
     },
   });
 }
-
-
