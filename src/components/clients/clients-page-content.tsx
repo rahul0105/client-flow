@@ -13,6 +13,7 @@ import { AlertTriangle } from "lucide-react";
 import {
   ClientsToolbar,
   type ClientSort,
+  ClientView,
 } from "@/components/clients/clients-toolbar";
 import {
   Dialog,
@@ -53,6 +54,7 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
     createdDate: "Any time",
   });
   const [sortBy, setSortBy] = useState<ClientSort>("Name (A-Z)");
+  const [view, setView] = useState<ClientView>("list");
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const filteredClients = useMemo(() => {
     const result = clients.filter((client) => {
@@ -195,6 +197,8 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
         onApplyFilters={setAppliedFilters}
         sortBy={sortBy}
         onSortChange={setSortBy}
+        view={view}
+        onViewChange={setView}
       />
 
       {filteredClients.length > 0 ? (
@@ -202,6 +206,7 @@ export function ClientsPageContent({ clients }: ClientsPageContentProps) {
           clients={filteredClients}
           onEditClient={handleEditClient}
           onDeleteClient={handleDeleteClient}
+          view={view}
         />
       ) : (
         <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-border bg-card px-6 py-12 text-center">

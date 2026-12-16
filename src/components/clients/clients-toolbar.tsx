@@ -28,6 +28,8 @@ type ClientsToolbarProps = {
   onApplyFilters: (filters: ClientFilters) => void;
   sortBy: ClientSort;
   onSortChange: (value: ClientSort) => void;
+  view: ClientView;
+  onViewChange: (value: ClientView) => void;
 };
 
 const SORT_OPTIONS: ClientSort[] = [
@@ -47,17 +49,20 @@ export type ClientSort =
   | "Recently Updated"
   | "Most Projects";
 
+export type ClientView = "list" | "grid";
+
 export function ClientsToolbar({
   onAddClient,
   onSearchChange,
   onApplyFilters,
   sortBy,
   onSortChange,
+  view,
+  onViewChange,
 }: ClientsToolbarProps) {
   const [search, setSearch] = useState("");
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
-  const [view, setView] = useState<"list" | "grid">("list");
   const [status, setStatus] = useState("All");
   const [projectFilter, setProjectFilter] = useState("All");
   const [createdDate, setCreatedDate] = useState("Any time");
@@ -252,7 +257,7 @@ export function ClientsToolbar({
           <div className="inline-flex h-10 items-center rounded-md border border-border bg-background p-1">
             <button
               type="button"
-              onClick={() => setView("list")}
+              onClick={() => onViewChange("list")}
               className={`flex size-8 items-center justify-center rounded ${
                 view === "list"
                   ? "bg-primary/10 text-primary"
@@ -266,7 +271,7 @@ export function ClientsToolbar({
 
             <button
               type="button"
-              onClick={() => setView("grid")}
+              onClick={() => onViewChange("grid")}
               className={`flex size-8 items-center justify-center rounded ${
                 view === "grid"
                   ? "bg-primary/10 text-primary"
