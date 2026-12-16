@@ -9,6 +9,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import type { ClientView } from "@/components/clients/clients-toolbar";
 
 type ClientRecord = {
   id: string;
@@ -29,6 +30,7 @@ type ClientsTableProps = {
   clients: ClientRecord[];
   onEditClient: (client: ClientsTableProps["clients"][number]) => void;
   onDeleteClient: (clientId: string) => void;
+  view: ClientView;
 };
 
 const PAGE_SIZE = 10;
@@ -56,6 +58,7 @@ export function ClientsTable({
   clients,
   onEditClient,
   onDeleteClient,
+  view,
 }: ClientsTableProps) {
   const [currentPage, setCurrentPage] = useState(1);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -124,9 +127,19 @@ export function ClientsTable({
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <div
+      className={
+        view === "list"
+          ? "overflow-hidden rounded-xl border border-border bg-card"
+          : ""
+      }
+    >
       {/* Desktop Table */}
-      <div className="hidden overflow-x-auto lg:block">
+      <div
+        className={
+          view === "list" ? "hidden overflow-x-auto lg:block" : "hidden"
+        }
+      >
         <table className="w-full min-w-[1000px] text-left text-sm">
           <thead className="border-b border-border bg-muted/30">
             <tr className="text-xs font-medium text-muted-foreground">
@@ -218,7 +231,13 @@ export function ClientsTable({
       </div>
 
       {/* Tablet and Mobile Cards */}
-      <div className="grid gap-3 p-3 lg:hidden">
+      <div
+        className={
+          view === "list"
+            ? "grid gap-3 p-3 lg:hidden"
+            : "grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-3"
+        }
+      >
         {visibleClients.map((client) => (
           <div
             key={client.id}
