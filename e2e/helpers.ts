@@ -41,3 +41,17 @@ export async function registerNewUser(page: Page): Promise<TestUser> {
 
   return user;
 }
+
+// Creates a client through the UI. Assumes the user is signed in.
+export async function createClient(page: Page, clientName: string) {
+  await page.goto("/clients");
+  await page.getByRole("button", { name: "Add Client", exact: true }).click();
+
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Client Name").fill(clientName);
+
+  // TODO 1: click the "Create Client" button inside the dialog,
+  // then wait until the dialog is hidden (toBeHidden).
+  await dialog.getByRole("button", { name: "Create Client" }).click();
+  await expect(dialog).toBeHidden();
+}
