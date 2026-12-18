@@ -4,6 +4,9 @@ export default defineConfig({
   // Where the test files live.
   testDir: "./e2e",
 
+  // E2E tests on the Next.js dev server are slow (first-time page compiles).
+  timeout: 60_000,
+
   // Run test files in parallel. Each test gets its own fresh browser context.
   fullyParallel: true,
 
