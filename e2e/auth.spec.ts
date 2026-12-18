@@ -16,6 +16,8 @@ test.describe("Authentication", () => {
     await page.getByRole("menuitem", { name: "Sign out" }).click();
 
     await expect(page).toHaveURL("/login", { timeout: 15_000 });
+    // The page is server-rendered first; wait until React has hydrated the form.
+    await page.waitForLoadState("networkidle");
 
     // 3. Sign back in with the same user
     await page.getByLabel("Email").fill(user.email);
