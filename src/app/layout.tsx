@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -14,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://clientflow.example.com"),
+  metadataBase: new URL(SITE_URL),
 
   title: {
     default: "ClientFlow — Manage Your Clients, Projects and Business",
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
     title: "ClientFlow — Manage Your Clients, Projects and Business",
     description:
       "Manage your clients, projects, tasks, invoices and business activity in one place.",
-    url: "https://clientflow.example.com",
+    url: SITE_URL,
   },
 
   twitter: {
@@ -70,7 +71,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children} <Toaster /></body>
+      <body className="min-h-full flex flex-col">
+        {children} <Toaster />
+      </body>
     </html>
   );
 }
