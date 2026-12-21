@@ -5,6 +5,8 @@ import { DEMO_EMAIL, DEMO_PASSWORD } from "../src/lib/demo";
 const DEMO_SLUG = "demo-workspace";
 const DEMO_NAME = "Demo User";
 
+const daysFromNow = (n: number) => new Date(Date.now() + n * 86_400_000);
+
 const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000);
 
 async function main() {
@@ -37,7 +39,7 @@ async function main() {
   await prisma.project.deleteMany({ where: { workspaceId: workspace.id } });
   await prisma.client.deleteMany({ where: { workspaceId: workspace.id } });
 
-  await prisma.client.createMany({
+  const clients = await prisma.client.createManyAndReturn({
     data: [
       {
         workspaceId: workspace.id,
@@ -128,6 +130,69 @@ async function main() {
         phone: "+91 98765 43219",
         status: "ACTIVE",
         createdAt: daysAgo(75),
+      },
+    ],
+  });
+
+  function clientId(name: string) {
+    const client = clients.find((c) => c.name === name);
+    if (!client) throw new Error(`Seed client not found: ${name}`);
+    return client.id;
+  }
+
+  await prisma.project.createMany({
+    data: [
+      {
+        workspaceId: workspace.id,
+        clientId: clientId("Priya Sharma"),
+        name: "E-commerce website",
+        description: "Online store for organic products with payments.",
+        status: "IN_PROGRESS",
+        progress: 60,
+        startDate: daysAgo(20),
+        deadline: daysFromNow(25),
+        budget: 150000,
+      },
+      {
+        workspaceId: workspace.id,
+        clientId: clientId("Arjun Mehta"),
+        name: "Portfolio website",
+        description: "Showcase of interior design projects.",
+        status: "REVIEW",
+        progress: 90,
+        startDate: daysAgo(30),
+        deadline: daysFromNow(5),
+        budget: 60000,
+      },
+      {
+        workspaceId: workspace.id,
+        clientId: clientId("Sneha Iyer"),
+        name: "Student booking app UI",
+        status: "PLANNING",
+        progress: 0,
+        startDate: daysFromNow(7),
+        deadline: daysFromNow(60),
+        budget: 90000,
+      },
+      {
+        workspaceId: workspace.id,
+        clientId: clientId("Ananya Reddy"),
+        name: "Landing page",
+        status: "COMPLETED",
+        progress: 100,
+        startDate: daysAgo(45),
+        deadline: daysAgo(10),
+        budget: 25000,
+      },
+      {
+        workspaceId: workspace.id,
+        clientId: clientId("Priya Sharma"),
+        name: "Social media kit",
+        status: "ON_HOLD",
+        progress: 30,
+        startDate: daysAgo(15),
+        deadline: null,
+        budget: null,
       },
     ],
   });

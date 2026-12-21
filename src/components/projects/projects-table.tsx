@@ -1,0 +1,77 @@
+import { type ProjectRecord } from "@/lib/queries/project";
+
+import { FolderKanban } from "lucide-react";
+
+type ProjectRecordProps = {
+  projects: ProjectRecord[];
+};
+
+export function ProjectsTable({ projects }: ProjectRecordProps) {
+  if (projects.length === 0) {
+    return (
+      <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-border bg-card px-6 py-10 text-center">
+        <div className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+          <FolderKanban className="size-6" />
+        </div>
+
+        <h2 className="text-base font-semibold text-foreground">
+          No projects yet
+        </h2>
+
+        <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+          Create your first project to start tracking work, tasks and deadlines.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="hidden overflow-x-auto lg:block">
+        <table className="w-full min-w-[1000px] text-left text-sm">
+          <thead className="border-b border-border bg-muted/30">
+            <tr className="text-xs font-medium text-muted-foreground">
+              <th className="px-4 py-3">Name</th>
+              <th className="px-4 py-3">Client</th>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3">Deadline</th>
+              <th className="px-4 py-3">Budget</th>
+              <th className="px-4 py-3">Progress</th>
+              <th className="px-4 py-3">Start Date</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border">
+            {projects.map((project) => (
+              <tr
+                key={project.id}
+                className="transition-colors hover:bg-muted/20"
+              >
+                <td className="px-4 py-3 text-muted-foreground">
+                  {project.name}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {project.client.name}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {project.status}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  Testing need to format date later
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {project.budget ?? "-"}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {project.progress}%
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  Testing need to format date later
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
