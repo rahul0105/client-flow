@@ -1,12 +1,16 @@
 import { type ProjectRecord } from "@/lib/queries/project";
 
 import { FolderKanban } from "lucide-react";
+import {
+  PROJECT_STATUS_LABELS,
+  PROJECT_STATUS_STYLES,
+} from "@/components/projects/projects-status";
 
-type ProjectRecordProps = {
+type ProjectsTableProps = {
   projects: ProjectRecord[];
 };
 
-export function ProjectsTable({ projects }: ProjectRecordProps) {
+export function ProjectsTable({ projects }: ProjectsTableProps) {
   if (projects.length === 0) {
     return (
       <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-border bg-card px-6 py-10 text-center">
@@ -53,7 +57,11 @@ export function ProjectsTable({ projects }: ProjectRecordProps) {
                   {project.client.name}
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  {project.status}
+                  <span
+                    className={`inline-flex rounded-full px-2 py-1 font-medium text-xs ${PROJECT_STATUS_STYLES[project.status]}`}
+                  >
+                    {PROJECT_STATUS_LABELS[project.status]}
+                  </span>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
                   Testing need to format date later
