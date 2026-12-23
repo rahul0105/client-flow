@@ -31,7 +31,11 @@ export default async function ProjectsPage() {
             </p>
           </div>
 
-          <ProjectsTable projects={projects} />
+          <ProjectsTable
+            projects={projects}
+            currency={workspace.currency}
+            timeZone={workspace.timezone}
+          />
         </div>
       </PageContainer>
     </ApplicationShell>

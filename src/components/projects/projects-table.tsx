@@ -5,12 +5,29 @@ import {
   PROJECT_STATUS_LABELS,
   PROJECT_STATUS_STYLES,
 } from "@/components/projects/projects-status";
+import { formatCurrency } from "@/lib/utils/dashboard-formatters";
 
 type ProjectsTableProps = {
   projects: ProjectRecord[];
+  currency: string;
+  timeZone: string;
 };
 
-export function ProjectsTable({ projects }: ProjectsTableProps) {
+function formatDate(date: Date | null, timeZone: string) {
+  if (!date) return "—";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "2-digit",
+    year: "numeric",
+    timeZone,
+  }).format(new Date(date));
+}
+
+export function ProjectsTable({
+  projects,
+  currency,
+  timeZone,
+}: ProjectsTableProps) {
   if (projects.length === 0) {
     return (
       <div className="flex min-h-[280px] flex-col items-center justify-center rounded-xl border border-border bg-card px-6 py-10 text-center">
@@ -38,10 +55,10 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
               <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Client</th>
               <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Deadline</th>
-              <th className="px-4 py-3">Budget</th>
               <th className="px-4 py-3">Progress</th>
               <th className="px-4 py-3">Start Date</th>
+              <th className="px-4 py-3">Deadline</th>
+              <th className="px-4 py-3">Budget</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -64,16 +81,18 @@ export function ProjectsTable({ projects }: ProjectsTableProps) {
                   </span>
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  Testing need to format date later
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">
-                  {project.budget ?? "-"}
-                </td>
-                <td className="px-4 py-3 text-muted-foreground">
                   {project.progress}%
                 </td>
                 <td className="px-4 py-3 text-muted-foreground">
-                  Testing need to format date later
+                  {formatDate(project.startDate, timeZone)}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {formatDate(project.deadline, timeZone)}
+                </td>
+                <td className="px-4 py-3 text-muted-foreground">
+                  {project.budget === null
+                    ? "—"
+                    : formatCurrency(project.budget, currency)}
                 </td>
               </tr>
             ))}
