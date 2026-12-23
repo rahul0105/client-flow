@@ -99,6 +99,46 @@ export function ProjectsTable({
           </tbody>
         </table>
       </div>
+
+      {/* Tablet and Mobile Cards */}
+      <div className="grid gap-3 p-3 lg:hidden">
+        {projects.map((project) => (
+          <div
+            key={project.id}
+            className="rounded-lg border border-border bg-background p-4"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-foreground">
+                  {project.name}
+                </p>
+
+                <p className="truncate text-xs font-medium text-foreground">
+                  {project.client.name}
+                </p>
+              </div>
+              <span
+                className={`inline-flex rounded-full px-2 py-1 font-medium shrink-0 text-xs ${PROJECT_STATUS_STYLES[project.status]}`}
+              >
+                {PROJECT_STATUS_LABELS[project.status]}
+              </span>
+            </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              Progress : {project.progress} %
+            </div>
+
+            <div className="mt-3 flex justify-between border-t border-border pt-3 text-xs text-muted-foreground">
+              <p>Due {formatDate(project.deadline, timeZone)}</p>
+              <p>
+                {project.budget === null
+                  ? "—"
+                  : formatCurrency(project.budget, currency)}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
